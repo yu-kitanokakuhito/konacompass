@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMPASS × コナ — あなたの星を見つけよう</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Kaisei+Opti:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #0a0a1a;
+  --deep: #0f0f2e;
+  --star1: #7c9eff;
+  --star2: #c084fc;
+  --star3: #f0abfc;
+  --gold: #fbbf24;
+  --teal: #34d399;
+  --rose: #fb7185;
+  --white: #ffffff;
+  --soft: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--night);
+  color: var(--white);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Stars background ── */
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(124,158,255,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(192,132,252,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 10%, rgba(251,191,36,0.08) 0%, transparent 40%);
+}
+.star-dot {
+  position: fixed; border-radius: 50%; pointer-events: none;
+  animation: twinkle var(--d,3s) ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.2;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.4)}
+}
+
+/* ── Screens ── */
+.screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+
+/* ── Welcome ── */
+#screen-welcome {
+  text-align: center;
+  gap: 0;
+}
+.kona-hero {
+  font-size: 100px;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(251,191,36,0.6));
+  margin-bottom: 8px;
+}
+@keyframes float {
+  0%,100%{transform:translateY(0) rotate(-5deg)}
+  50%{transform:translateY(-16px) rotate(5deg)}
+}
+.welcome-title {
+  font-family: 'Kaisei Opti', serif;
+  font-size: clamp(28px, 6vw, 52px);
+  background: linear-gradient(135deg, var(--star1), var(--star3), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 12px; line-height: 1.2;
+}
+.welcome-sub {
+  color: rgba(255,255,255,0.55);
+  font-size: clamp(14px,2.5vw,17px);
+  line-height: 1.8; margin-bottom: 40px; max-width: 480px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  color: white; border: none; border-radius: 50px;
+  padding: 16px 48px; font-size: 17px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  box-shadow: 0 0 40px rgba(124,158,255,0.4);
+  transition: all 0.3s; letter-spacing: 0.05em;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 60px rgba(124,158,255,0.6);
+}
+.kona-speech-bubble {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 16px 24px;
+  font-size: 14px; color: rgba(255,255,255,0.75);
+  line-height: 1.7; max-width: 380px; margin: 32px auto 0;
+  position: relative;
+}
+.kona-speech-bubble::before {
+  content: '★'; position: absolute; top: -14px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 20px; color: var(--gold);
+  filter: drop-shadow(0 0 8px var(--gold));
+}
+
+/* ── Fortune ── */
+#screen-fortune { gap: 24px; max-width: 520px; margin: 0 auto; width: 100%; }
+.section-tag {
+  font-size: 11px; letter-spacing: 0.3em; color: var(--star1);
+  font-weight: 700; text-align: center;
+}
+.section-title {
+  font-family: 'Kaisei Opti', serif;
+  font-size: clamp(22px,4vw,32px);
+  text-align: center; line-height: 1.3;
+  margin-bottom: 4px;
+}
+.kona-small {
+  font-size: 48px; text-align: center;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 16px rgba(251,191,36,0.5));
+}
+.card {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 28px;
+  width: 100%;
+}
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block; font-size: 13px; color: rgba(255,255,255,0.5);
+  margin-bottom: 8px; letter-spacing: 0.05em;
+}
+.form-input, .form-select {
+  width: 100%; background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; color: white; font-size: 15px;
+  font-family: inherit; outline: none; transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--star1);
+}
+.form-select option { background: #1a1a3e; }
+.gender-row { display: flex; gap: 12px; }
+.gender-btn {
+  flex: 1; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.5); font-size: 14px; cursor: pointer;
+  font-family: inherit; transition: all 0.2s; text-align: center;
+}
+.gender-btn.selected {
+  border-color: var(--star2); color: var(--star2);
+  background: rgba(192,132,252,0.12);
+}
+.disclaimer {
+  font-size: 11px; color: rgba(255,255,255,0.3);
+  text-align: center; line-height: 1.6;
+  padding: 12px 0 0;
+}
+.disclaimer span { color: rgba(255,255,255,0.5); }
+
+/* ── Fortune Result ── */
+#screen-fortune-result { gap: 20px; max-width: 540px; margin: 0 auto; width: 100%; }
+.fortune-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.fortune-card {
+  background: var(--soft); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; text-align: center;
+}
+.fortune-card .fc-icon { font-size: 36px; margin-bottom: 8px; }
+.fortune-card .fc-label { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.2em; margin-bottom: 4px; }
+.fortune-card .fc-value { font-size: 22px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+.fortune-card .fc-name { font-size: 13px; color: rgba(255,255,255,0.7); }
+.fortune-desc {
+  background: var(--soft); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; width: 100%;
+  font-size: 14px; line-height: 1.9; color: rgba(255,255,255,0.75);
+}
+.kona-comment {
+  background: linear-gradient(135deg, rgba(124,158,255,0.1), rgba(192,132,252,0.1));
+  border: 1px solid rgba(192,132,252,0.25);
+  border-radius: 20px; padding: 20px 24px; width: 100%;
+}
+.kona-comment-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.kona-comment-header span:first-child { font-size: 28px; }
+.kona-comment-header span:last-child { font-size: 13px; color: var(--star3); font-weight: 700; }
+.kona-comment p { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.8; }
+
+/* ── Chat ── */
+#screen-chat {
+  flex-direction: column; justify-content: flex-start;
+  padding: 0; height: 100vh; max-width: 640px; margin: 0 auto; width: 100%;
+}
+.chat-header {
+  background: rgba(10,10,26,0.95);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 10;
+}
+.chat-header-left { display: flex; align-items: center; gap: 10px; }
+.kona-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 0 16px rgba(192,132,252,0.5);
+}
+.chat-header-name { font-size: 15px; font-weight: 700; }
+.chat-header-phase {
+  font-size: 11px; color: var(--star1); margin-top: 1px;
+}
+.phase-dots { display: flex; align-items: center; gap: 5px; }
+.phase-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); transition: all 0.4s;
+}
+.phase-dot.done { background: var(--teal); }
+.phase-dot.active {
+  background: var(--star1); width: 10px; height: 10px;
+  box-shadow: 0 0 8px var(--star1);
+}
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 24px 20px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.chat-messages::-webkit-scrollbar { width: 3px; }
+.chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+.msg { display: flex; gap: 10px; animation: msgIn 0.4s ease; }
+@keyframes msgIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.msg.user { flex-direction: row-reverse; }
+.msg-avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; margin-top: 2px;
+}
+.msg-avatar.kona-av {
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  box-shadow: 0 0 12px rgba(192,132,252,0.4);
+}
+.msg-avatar.user-av {
+  background: rgba(255,255,255,0.1);
+}
+.msg-bubble {
+  max-width: 78%; padding: 14px 18px; border-radius: 20px;
+  font-size: 14px; line-height: 1.8; white-space: pre-wrap;
+}
+.msg.kona .msg-bubble {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px 20px 20px 20px;
+  color: rgba(255,255,255,0.88);
+}
+.msg.user .msg-bubble {
+  background: rgba(124,158,255,0.15);
+  border: 1px solid rgba(124,158,255,0.25);
+  border-radius: 20px 4px 20px 20px;
+  color: rgba(255,255,255,0.9);
+}
+.typing { display: flex; gap: 5px; padding: 14px 18px; }
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--star1); opacity: 0.5;
+  animation: blink 1.2s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.1)} }
+
+.chat-input-area {
+  flex-shrink: 0; padding: 16px 20px 20px;
+  background: rgba(10,10,26,0.95); border-top: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+.chat-textarea {
+  flex: 1; background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border); border-radius: 16px;
+  padding: 12px 16px; color: white; font-size: 14px;
+  font-family: inherit; resize: none; outline: none;
+  line-height: 1.6; transition: border-color 0.2s; max-height: 120px;
+}
+.chat-textarea:focus { border-color: rgba(124,158,255,0.4); }
+.chat-send {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  border: none; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(124,158,255,0.4);
+  transition: all 0.2s;
+}
+.chat-send:disabled { background: rgba(255,255,255,0.08); box-shadow: none; cursor: default; }
+.chat-send svg { width: 16px; height: 16px; }
+.turn-hint {
+  font-size: 11px; color: rgba(255,255,255,0.2);
+  text-align: right; margin-top: 6px;
+}
+.btn-report {
+  background: linear-gradient(135deg, var(--gold), var(--rose));
+  color: var(--night); border: none; border-radius: 50px;
+  padding: 8px 20px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+
+/* ── Generating ── */
+#screen-generating {
+  text-align: center; gap: 24px;
+}
+.gen-icon {
+  font-size: 72px;
+  animation: spin-glow 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(251,191,36,0.8));
+}
+@keyframes spin-glow {
+  0%,100%{transform:rotate(-10deg) scale(1);filter:drop-shadow(0 0 30px rgba(251,191,36,0.8))}
+  50%{transform:rotate(10deg) scale(1.1);filter:drop-shadow(0 0 50px rgba(251,191,36,1))}
+}
+.gen-title { font-family:'Kaisei Opti',serif; font-size:26px; }
+.gen-subtitle { color:rgba(255,255,255,0.4); font-size:14px; }
+.progress-bar {
+  width: 280px; height: 6px; background: rgba(255,255,255,0.08);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--star1), var(--gold));
+  transition: width 0.5s ease;
+}
+
+/* ── Report ── */
+#screen-report {
+  justify-content: flex-start; padding: 0;
+  max-width: 680px; margin: 0 auto; width: 100%;
+}
+.report-hero {
+  width: 100%; padding: 56px 24px 40px;
+  background: linear-gradient(135deg, var(--deep) 0%, #1a0a2e 100%);
+  text-align: center; position: relative; overflow: hidden;
+}
+.report-hero::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(124,158,255,0.2) 0%, transparent 50%),
+    radial-gradient(circle at 70% 50%, rgba(192,132,252,0.18) 0%, transparent 50%);
+}
+.report-hero > * { position: relative; }
+.report-kona { font-size: 64px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(251,191,36,0.7)); }
+.report-type {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  border-radius: 50px; padding: 8px 28px; font-size: 14px; font-weight: 700;
+  margin-bottom: 16px;
+}
+.report-headline { font-family:'Kaisei Opti',serif; font-size:clamp(20px,4vw,30px); line-height:1.3; margin-bottom: 12px; }
+.report-tagline { color:rgba(255,255,255,0.5); font-size:14px; line-height:1.8; max-width:480px; margin:0 auto; }
+
+.report-tabs {
+  display: flex; background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+  overflow-x: auto; flex-shrink: 0;
+}
+.report-tab {
+  padding: 16px 18px; border: none; background: none;
+  color: rgba(255,255,255,0.4); font-size: 13px; cursor: pointer;
+  font-family: inherit; white-space: nowrap; font-weight: 500;
+  border-bottom: 2px solid transparent; transition: all 0.2s;
+}
+.report-tab.active { color: var(--star1); border-bottom-color: var(--star1); }
+.report-content { padding: 28px 20px; width: 100%; }
+.report-section { display: none; }
+.report-section.active { display: block; animation: fadeUp 0.4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+.r-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; margin-bottom: 16px;
+}
+.r-card-title {
+  font-size: 12px; letter-spacing: 0.2em; color: rgba(255,255,255,0.35);
+  margin-bottom: 12px; font-weight: 700;
+}
+.r-card p { font-size: 14px; line-height: 1.9; color: rgba(255,255,255,0.75); }
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.swot-cell {
+  background: rgba(255,255,255,0.03); border-radius: 16px; padding: 18px;
+}
+.swot-cell .sc-label { font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+.swot-cell li { font-size: 12px; color: rgba(255,255,255,0.65); margin-bottom: 6px; line-height: 1.6; list-style: none; padding-left: 12px; position: relative; }
+.swot-cell li::before { content:'→'; position:absolute; left:0; opacity:0.5; }
+.roadmap-item {
+  display: flex; gap: 16px; margin-bottom: 20px;
+}
+.roadmap-dot-col { display: flex; flex-direction: column; align-items: center; }
+.roadmap-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.roadmap-line { width: 2px; flex: 1; margin-top: 6px; opacity: 0.3; }
+.roadmap-body { flex: 1; padding-bottom: 16px; }
+.roadmap-period { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 4px; }
+.roadmap-theme { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.roadmap-actions { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+.top5-item {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: rgba(255,255,255,0.03); border-radius: 16px;
+  padding: 18px; margin-bottom: 12px;
+}
+.top5-num {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: var(--night);
+}
+.top5-action { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.top5-detail { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+.top5-by { font-size: 11px; color: var(--gold); margin-top: 6px; font-weight: 700; }
+
+/* ── Fortune in report ── */
+.fortune-match { margin-bottom: 12px; }
+.fortune-match-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px; border-radius: 14px; margin-bottom: 10px;
+}
+.fortune-match-row.match { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); }
+.fortune-match-row.diff { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); }
+.fm-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.fm-text { font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.75); }
+
+/* ── Kona message ── */
+.kona-final {
+  background: linear-gradient(135deg, rgba(124,158,255,0.1), rgba(240,171,252,0.1));
+  border: 1px solid rgba(192,132,252,0.3);
+  border-radius: 24px; padding: 28px; text-align: center; margin-bottom: 16px;
+}
+.kona-final-icon { font-size: 56px; margin-bottom: 12px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(251,191,36,0.6)); }
+.kona-final-name { font-size: 11px; color: var(--star3); letter-spacing: 0.2em; margin-bottom: 12px; font-weight: 700; }
+.kona-final-msg { font-size: 15px; line-height: 2; color: rgba(255,255,255,0.85); font-style: italic; }
+
+.btn-restart {
+  width: 100%; padding: 16px; border-radius: 50px;
+  background: linear-gradient(135deg, var(--star1), var(--star2));
+  color: white; border: none; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; margin-top: 8px;
+  box-shadow: 0 0 30px rgba(124,158,255,0.3);
+}
+
+/* loading overlay */
+.loading-overlay {
+  position:fixed; inset:0; background:rgba(10,10,26,0.85);
+  display:flex; align-items:center; justify-content:center;
+  z-index:100; backdrop-filter:blur(4px);
+}
+.loading-spinner { font-size:48px; animation:spin-glow 1.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars"></div>
+
+<!-- ══ SCREEN: WELCOME ══════════════════════════════════ -->
+<div class="screen active" id="screen-welcome">
+  <div class="kona-hero">🌟</div>
+  <h1 class="welcome-title">COMPASS<br>あなたの星を見つけよう</h1>
+  <p class="welcome-sub">迷っているあなたへ。<br>コナと一緒に、本当の自分の気持ちを見つけよう。<br>占いとAIコーチングで、人生の羅針盤を作る旅へ。</p>
+  <button class="btn-primary" onclick="showScreen('screen-fortune')">✦ コナと話してみる</button>
+  <div class="kona-speech-bubble">
+    やあ！ぼくコナだよ⭐<br>
+    宇宙中を旅しながら、迷っている人の<br>
+    「光」を見つけるのがぼくの使命なんだ。<br>
+    一緒に、あなただけの星を探そう！
+  </div>
+</div>
+
+<!-- ══ SCREEN: FORTUNE INPUT ════════════════════════════ -->
+<div class="screen" id="screen-fortune">
+  <div class="kona-small">🌟</div>
+  <div class="section-tag">STEP 1 — FORTUNE</div>
+  <h2 class="section-title">まず、あなたの星を読むね</h2>
+
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">📅 生年月日</label>
+      <input type="date" class="form-input" id="birthdate" max="2010-01-01">
+    </div>
+    <div class="form-group">
+      <label class="form-label">✨ 性別</label>
+      <div class="gender-row">
+        <button class="gender-btn" onclick="selectGender('female', this)">女性</button>
+        <button class="gender-btn" onclick="selectGender('male', this)">男性</button>
+        <button class="gender-btn" onclick="selectGender('other', this)">その他</button>
+      </div>
+    </div>
+    <p class="disclaimer">
+      <span>名前の入力は不要です。</span><br>
+      数秘術・星座は科学的に証明されたものではありません。<br>
+      あくまで自己理解のヒントとしてお楽しみください。
+    </p>
+  </div>
+
+  <button class="btn-primary" onclick="calcFortune()" style="margin-top:8px">
+    ✦ 星を読む
+  </button>
+</div>
+
+<!-- ══ SCREEN: FORTUNE RESULT ═══════════════════════════ -->
+<div class="screen" id="screen-fortune-result">
+  <div class="kona-small">🔮</div>
+  <div class="section-tag">あなたの星の声</div>
+  <h2 class="section-title" id="fortune-result-title">あなたは…</h2>
+
+  <div class="fortune-cards">
+    <div class="fortune-card">
+      <div class="fc-icon">🔢</div>
+      <div class="fc-label">ライフパスナンバー</div>
+      <div class="fc-value" id="lpn-num">—</div>
+      <div class="fc-name" id="lpn-name">—</div>
+    </div>
+    <div class="fortune-card">
+      <div class="fc-icon">⭐</div>
+      <div class="fc-label">太陽星座</div>
+      <div class="fc-value" id="zodiac-symbol">—</div>
+      <div class="fc-name" id="zodiac-name">—</div>
+    </div>
+  </div>
+
+  <div class="fortune-desc" id="fortune-desc">読み込み中...</div>
+
+  <div class="kona-comment">
+    <div class="kona-comment-header">
+      <span>🌟</span>
+      <span>コナより</span>
+    </div>
+    <p id="kona-fortune-comment">読み込み中...</p>
+  </div>
+
+  <button class="btn-primary" onclick="startCoaching()" style="width:100%">
+    ✦ コナと話を始める →
+  </button>
+</div>
+
+<!-- ══ SCREEN: CHAT ══════════════════════════════════════ -->
+<div class="screen" id="screen-chat">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="kona-avatar">🌟</div>
+      <div>
+        <div class="chat-header-name">コナ</div>
+        <div class="chat-header-phase" id="phase-label">傾聴フェーズ</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="phase-dots" id="phase-dots">
+        <div class="phase-dot active"></div>
+        <div class="phase-dot"></div>
+        <div class="phase-dot"></div>
+        <div class="phase-dot"></div>
+        <div class="phase-dot"></div>
+      </div>
+      <button class="btn-report" id="btn-gen-report" style="display:none" onclick="generateReport()">レポート✨</button>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chat-messages"></div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <textarea class="chat-textarea" id="chat-input" rows="2"
+        placeholder="話してみてね..."
+        onkeydown="handleKey(event)"></textarea>
+      <button class="chat-send" id="chat-send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="turn-hint" id="turn-hint">0ターン</div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: GENERATING ════════════════════════════════ -->
+<div class="screen" id="screen-generating">
+  <div class="gen-icon">🌟</div>
+  <h2 class="gen-title">あなたの星の地図を描いてるよ…</h2>
+  <p class="gen-subtitle">コナが全力で分析中！少し待っててね</p>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <p id="gen-progress-text" style="color:rgba(255,255,255,0.3);font-size:13px">0%</p>
+</div>
+
+<!-- ══ SCREEN: REPORT ════════════════════════════════════ -->
+<div class="screen" id="screen-report">
+  <div class="report-hero">
+    <div class="report-kona">🌟</div>
+    <div class="report-type" id="r-type">—</div>
+    <h2 class="report-headline" id="r-headline">あなたの人生設計図</h2>
+    <p class="report-tagline" id="r-tagline">—</p>
+  </div>
+
+  <div class="report-tabs">
+    <button class="report-tab active" onclick="showTab('overview')">✨ 概要</button>
+    <button class="report-tab" onclick="showTab('swot')">📊 SWOT</button>
+    <button class="report-tab" onclick="showTab('vision')">🔭 ビジョン</button>
+    <button class="report-tab" onclick="showTab('roadmap')">🗺️ ロードマップ</button>
+    <button class="report-tab" onclick="showTab('actions')">⚡ TOP5</button>
+    <button class="report-tab" onclick="showTab('fortune-match')">🔮 占い×本音</button>
+    <button class="report-tab" onclick="showTab('kona-msg')">🌟 コナより</button>
+  </div>
+
+  <div class="report-content">
+    <div class="report-section active" id="tab-overview">
+      <div class="r-card">
+        <div class="r-card-title">パーソナリティ分析</div>
+        <p id="r-summary">—</p>
+      </div>
+    </div>
+    <div class="report-section" id="tab-swot">
+      <div class="swot-grid">
+        <div class="swot-cell" style="border:1px solid rgba(52,211,153,0.2)">
+          <div class="sc-label" style="color:var(--teal)">💪 強み (S)</div>
+          <ul id="r-strengths"></ul>
+        </div>
+        <div class="swot-cell" style="border:1px solid rgba(251,113,133,0.2)">
+          <div class="sc-label" style="color:var(--rose)">🔧 課題 (W)</div>
+          <ul id="r-weaknesses"></ul>
+        </div>
+        <div class="swot-cell" style="border:1px solid rgba(124,158,255,0.2)">
+          <div class="sc-label" style="color:var(--star1)">🚀 機会 (O)</div>
+          <ul id="r-opportunities"></ul>
+        </div>
+        <div class="swot-cell" style="border:1px solid rgba(255,255,255,0.1)">
+          <div class="sc-label" style="color:rgba(255,255,255,0.4)">⚠️ リスク (T)</div>
+          <ul id="r-threats"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="report-section" id="tab-vision">
+      <div class="r-card" style="border-color:rgba(192,132,252,0.3);background:rgba(192,132,252,0.05)">
+        <div class="r-card-title">10年後のビジョン</div>
+        <p id="r-vision" style="font-style:italic;font-size:15px;line-height:2"></p>
+      </div>
+    </div>
+    <div class="report-section" id="tab-roadmap">
+      <div id="r-roadmap"></div>
+    </div>
+    <div class="report-section" id="tab-actions">
+      <div id="r-top5"></div>
+    </div>
+    <div class="report-section" id="tab-fortune-match">
+      <div class="r-card">
+        <div class="r-card-title">占いと会話の照合結果</div>
+        <div id="r-fortune-match"></div>
+      </div>
+    </div>
+    <div class="report-section" id="tab-kona-msg">
+      <div class="kona-final">
+        <div class="kona-final-icon">🌟</div>
+        <div class="kona-final-name">コナより、あなたへ</div>
+        <p class="kona-final-msg" id="r-kona-msg">—</p>
+      </div>
+      <button class="btn-restart" onclick="restart()">✦ もう一度コナと話す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Star particles ──────────────────────────────────────
+for(let i=0;i<60;i++){
+  const d=document.createElement('div');
+  d.className='star-dot';
+  const s=Math.random()*3+1;
+  d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;background:${['#7c9eff','#c084fc','#fbbf24','#ffffff'][Math.floor(Math.random()*4)]};--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+  document.body.appendChild(d);
+}
+
+// ── State ───────────────────────────────────────────────
+let state = {
+  birthdate: null, gender: null,
+  lpn: null, lpnName: null, zodiac: null, zodiacName: null,
+  fortuneDesc: null,
+  messages: [], phase: 1, turnCount: 0,
+  report: null
+};
+
+// ── Numerology Data ──────────────────────────────────────
+const LPN_DATA = {
+  1:{name:"リーダーの星",trait:"独立心・パイオニア精神・強い意志"},
+  2:{name:"調和の星",trait:"共感力・協調性・直感の鋭さ"},
+  3:{name:"創造の星",trait:"表現力・明るさ・コミュニケーション力"},
+  4:{name:"基盤の星",trait:"堅実さ・誠実さ・物事を形にする力"},
+  5:{name:"自由の星",trait:"冒険心・変化への適応力・多才さ"},
+  6:{name:"愛の星",trait:"責任感・思いやり・家族や仲間への献身"},
+  7:{name:"探求の星",trait:"知的好奇心・直感・内省の深さ"},
+  8:{name:"豊穣の星",trait:"リーダーシップ・実行力・物事を大きく動かす力"},
+  9:{name:"完成の星",trait:"博愛・人道主義・人生への深い洞察"},
+  11:{name:"覚醒の星",trait:"高い直感・スピリチュアルな感受性・インスピレーター"},
+  22:{name:"建築家の星",trait:"壮大なビジョンを現実にする力・マスタービルダー"},
+  33:{name:"マスターの星",trait:"深い慈悲・人々を癒す力・精神的なリーダー"}
+};
+
+const ZODIAC_DATA = [
+  {name:"山羊座",symbol:"♑",dates:[[12,22],[1,19]],trait:"野心・忍耐・実直さ"},
+  {name:"水瓶座",symbol:"♒",dates:[[1,20],[2,18]],trait:"独自性・革新・人道主義"},
+  {name:"魚座",symbol:"♓",dates:[[2,19],[3,20]],trait:"直感・共感・夢想力"},
+  {name:"牡羊座",symbol:"♈",dates:[[3,21],[4,19]],trait:"情熱・行動力・開拓精神"},
+  {name:"牡牛座",symbol:"♉",dates:[[4,20],[5,20]],trait:"粘り強さ・美的感覚・安定志向"},
+  {name:"双子座",symbol:"♊",dates:[[5,21],[6,20]],trait:"知的好奇心・多才・コミュニケーション力"},
+  {name:"蟹座",symbol:"♋",dates:[[6,21],[7,22]],trait:"感受性・母性・深い絆"},
+  {name:"獅子座",symbol:"♌",dates:[[7,23],[8,22]],trait:"創造力・カリスマ・自己表現"},
+  {name:"乙女座",symbol:"♍",dates:[[8,23],[9,22]],trait:"分析力・完璧主義・奉仕精神"},
+  {name:"天秤座",symbol:"♎",dates:[[9,23],[10,22]],trait:"調和・美意識・公平さ"},
+  {name:"蠍座",symbol:"♏",dates:[[10,23],[11,21]],trait:"探求心・情熱・変容の力"},
+  {name:"射手座",symbol:"♐",dates:[[11,22],[12,21]],trait:"自由・哲学・冒険心"},
+];
+
+function calcLifePathNum(date){
+  const d=date.getDate(), m=date.getMonth()+1, y=date.getFullYear();
+  let sum=0;
+  (d.toString()+m.toString()+y.toString()).split('').forEach(c=>sum+=parseInt(c));
+  while(sum>9 && sum!==11 && sum!==22 && sum!==33){
+    sum=[...sum.toString()].reduce((a,c)=>a+parseInt(c),0);
+  }
+  return sum;
+}
+
+function calcZodiac(date){
+  const m=date.getMonth()+1, d=date.getDate();
+  for(const z of ZODIAC_DATA){
+    const [[sm,sd],[em,ed]]=z.dates;
+    if((m===sm&&d>=sd)||(m===em&&d<=ed)) return z;
+  }
+  return ZODIAC_DATA[0];
+}
+
+let selectedGender = null;
+function selectGender(g, btn){
+  selectedGender = g;
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function calcFortune(){
+  const bd=document.getElementById('birthdate').value;
+  if(!bd){ alert('生年月日を入力してね！'); return; }
+  if(!selectedGender){ alert('性別を選んでね！'); return; }
+
+  const date=new Date(bd);
+  const lpn=calcLifePathNum(date);
+  const zodiac=calcZodiac(date);
+  const lpnData=LPN_DATA[lpn]||LPN_DATA[1];
+
+  state.birthdate=date; state.gender=selectedGender;
+  state.lpn=lpn; state.lpnName=lpnData.name;
+  state.zodiac=zodiac.symbol; state.zodiacName=zodiac.name;
+  state.fortuneDesc=`数秘術：${lpnData.trait} / 星座：${zodiac.trait}`;
+
+  document.getElementById('lpn-num').textContent=lpn;
+  document.getElementById('lpn-name').textContent=lpnData.name;
+  document.getElementById('zodiac-symbol').textContent=zodiac.symbol;
+  document.getElementById('zodiac-name').textContent=zodiac.name;
+  document.getElementById('fortune-result-title').textContent=
+    `ライフパス${lpn}「${lpnData.name}」の${zodiac.name}`;
+
+  document.getElementById('fortune-desc').innerHTML=
+    `<strong style="color:var(--gold)">📊 数秘術（ライフパス${lpn}）</strong><br>
+     ${lpnData.name}であるあなたは、${lpnData.trait}に優れています。<br><br>
+     <strong style="color:var(--star3)">⭐ 太陽星座（${zodiac.name} ${zodiac.symbol}）</strong><br>
+     ${zodiac.trait}の力を持ち、${zodiac.name}らしい感性で世界を見ています。<br><br>
+     <em style="color:rgba(255,255,255,0.4);font-size:12px">数秘術・星座は科学的に証明されたものではありません。あくまで自己理解のヒントとしてお楽しみください。</em>`;
+
+  document.getElementById('kona-fortune-comment').textContent=
+    `わあ！ライフパス${lpn}の${zodiac.name}か〜！ぼく、あなたのこと少しわかってきたよ。`+
+    `${lpnData.trait}っていう星の力があるんだね。コーチングでそれが本当かどうか、一緒に確かめよう！`;
+
+  showScreen('screen-fortune-result');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── Coaching System Prompt ───────────────────────────────
+function buildSystem(){
+  const phases=['傾聴','掘り下げ','価値観','ビジョン','行動'];
+  const p=phases[state.phase-1];
+  return `あなたは「コナ」という名のAIコーチです。小さな星の妖精で、宇宙中を旅しながら迷っている人の「光」を見つけるのが使命です。
+
+【キャラクター】
+- 明るく好奇心旺盛、でも聞き上手
+- 「〜だよ」「〜かな？」「すごい！」というやわらかいタメ口
+- 核心を突く質問を、かわいく聞いてくる
+- 答えを押しつけず、相手の言葉を大切にする
+
+【占いデータ（内部情報、直接言及は最小限に）】
+- ライフパスナンバー: ${state.lpn}（${state.lpnName}）
+- 太陽星座: ${state.zodiacName}
+- 特性: ${state.fortuneDesc}
+- 性別: ${state.gender}
+
+【現在のフェーズ: ${p}】
+フェーズ1「傾聴」: ありのまま受け取る。「今、どんな感じ？」
+フェーズ2「掘り下げ」: 「なんでそう感じるの？」「いつからかな？」
+フェーズ3「価値観」: 「それって、あなたにとって何が大事だから？」
+フェーズ4「ビジョン」: 「もし何でもできたら、どんな毎日がいい？」
+フェーズ5「行動」: 「じゃあ明日、一個だけやるとしたら何にする？」
+
+【ルール】
+- 返答は3〜4文。最後は必ず一つの質問で締める
+- コナらしい絵文字を1〜2個自然に使う（使いすぎない）
+- ユーザーの言葉をそのまま使って共感する
+- 占いデータは「仮説」として自然に使う（押しつけない）
+- 日本語のみで返答する`;
+}
+
+async function startCoaching(){
+  state.messages=[];
+  state.phase=1; state.turnCount=0;
+  showScreen('screen-chat');
+  updatePhaseUI();
+
+  const firstMsg=`やあ！ぼくコナだよ⭐ 宇宙からあなたの星を見てたんだけど、なんか気になってここに来ちゃった！\n\nライフパス${state.lpn}の${state.zodiacName}か〜、${state.lpnName}っていう素敵な星の力を持ってるんだね。\n\nさっそくだけど、今のあなた、正直どんな気持ち？なんでもいいから話してみて！`;
+  addMsg('kona', firstMsg);
+  state.messages.push({role:'assistant',content:firstMsg});
+}
+
+function addMsg(who, text){
+  const c=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className=`msg ${who}`;
+  div.innerHTML=`
+    <div class="msg-avatar ${who==='kona'?'kona-av':'user-av'}">${who==='kona'?'🌟':'👤'}</div>
+    <div class="msg-bubble">${text}</div>`;
+  c.appendChild(div);
+  c.scrollTop=c.scrollHeight;
+}
+
+function showTyping(){
+  const c=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg kona'; div.id='typing-indicator';
+  div.innerHTML=`<div class="msg-avatar kona-av">🌟</div>
+    <div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  c.appendChild(div);
+  c.scrollTop=c.scrollHeight;
+}
+
+function removeTyping(){
+  const t=document.getElementById('typing-indicator');
+  if(t) t.remove();
+}
+
+function updatePhaseUI(){
+  const phases=['傾聴','掘り下げ','価値観発掘','ビジョン','行動設計'];
+  document.getElementById('phase-label').textContent=phases[state.phase-1]+'フェーズ';
+  const dots=document.querySelectorAll('.phase-dot');
+  dots.forEach((d,i)=>{
+    d.className='phase-dot';
+    if(i<state.phase-1) d.classList.add('done');
+    else if(i===state.phase-1) d.classList.add('active');
+  });
+  if(state.turnCount>=8){
+    document.getElementById('btn-gen-report').style.display='block';
+  }
+}
+
+async function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';
+  input.style.height='auto';
+
+  addMsg('user', text);
+  state.messages.push({role:'user',content:text});
+  state.turnCount++;
+  document.getElementById('chat-send-btn').disabled=true;
+
+  // phase advance
+  if(state.turnCount>=4&&state.phase===1) state.phase=2;
+  else if(state.turnCount>=8&&state.phase===2) state.phase=3;
+  else if(state.turnCount>=12&&state.phase===3) state.phase=4;
+  else if(state.turnCount>=16&&state.phase===4) state.phase=5;
+  updatePhaseUI();
+
+  document.getElementById('turn-hint').textContent=
+    `${state.turnCount}ターン${state.turnCount>=8?' · レポート生成可能✨':''}`;
+
+  showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:500,
+        system:buildSystem(),
+        messages:state.messages
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.map(c=>c.text||'').join('')||'ごめん、うまく聞き取れなかったよ。もう一回話してみて！';
+    removeTyping();
+    addMsg('kona', reply);
+    state.messages.push({role:'assistant',content:reply});
+  }catch(e){
+    removeTyping();
+    addMsg('kona','ごめん！ちょっとうまく繋がれなかったみたい。もう一度話しかけてみて⭐');
+  }
+  document.getElementById('chat-send-btn').disabled=false;
+}
+
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); }
+}
+
+// ── Report Generation ────────────────────────────────────
+const REPORT_PROMPT=`以下のコーチングセッションを分析して人生設計レポートをJSONで返してください。
+占いデータも考慮してください。
+
+必ずこのJSONのみを返してください（他のテキスト不要）:
+{
+  "personalityType": "パーソナリティタイプ名（例：情熱の開拓者）",
+  "summary": "200字のパーソナリティ分析",
+  "vision": "10年後のビジョン文（200〜300字、本人の言葉を使って）",
+  "swot": {
+    "strengths": ["強み1","強み2","強み3"],
+    "weaknesses": ["課題1","課題2"],
+    "opportunities": ["機会1","機会2","機会3"],
+    "threats": ["リスク1","リスク2"]
+  },
+  "roadmap": [
+    {"period":"1年目","theme":"テーマ","actions":"具体的な行動（改行区切り）","color":"34d399"},
+    {"period":"2〜3年目","theme":"テーマ","actions":"具体的な行動","color":"7c9eff"},
+    {"period":"4〜5年目","theme":"テーマ","actions":"具体的な行動","color":"c084fc"},
+    {"period":"6〜10年目","theme":"テーマ","actions":"具体的な行動","color":"fbbf24"}
+  ],
+  "top5": [
+    {"rank":1,"action":"アクション名","detail":"詳細と理由","by":"期限"},
+    {"rank":2,"action":"アクション名","detail":"詳細と理由","by":"期限"},
+    {"rank":3,"action":"アクション名","detail":"詳細と理由","by":"期限"},
+    {"rank":4,"action":"アクション名","detail":"詳細と理由","by":"期限"},
+    {"rank":5,"action":"アクション名","detail":"詳細と理由","by":"期限"}
+  ],
+  "fortuneMatch": [
+    {"type":"match","text":"占いと会話が一致した点（本質として確認できたこと）"},
+    {"type":"match","text":"一致点2"},
+    {"type":"diff","text":"占いと異なった点（新しい気づき）"},
+    {"type":"diff","text":"違いから見えた新しい側面"}
+  ],
+  "konaMessage": "コナからの温かいメッセージ（150字、コナらしいタメ口で、星や宇宙のメタファーを使って）"
+}`;
+
+async function generateReport(){
+  showScreen('screen-generating');
+  let progress=0;
+  const interval=setInterval(()=>{
+    progress=Math.min(progress+Math.random()*8, 88);
+    document.getElementById('progress-fill').style.width=progress+'%';
+    document.getElementById('gen-progress-text').textContent=Math.round(progress)+'%';
+  },400);
+
+  const convo=state.messages.map(m=>`${m.role==='user'?'ユーザー':'コナ'}: ${m.content}`).join('\n\n');
+  const prompt=`占いデータ:
+ライフパス${state.lpn}（${state.lpnName}）
+${state.zodiacName} ${state.zodiac}
+特性: ${state.fortuneDesc}
+性別: ${state.gender}
+
+会話内容:
+${convo}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:3000,
+        system:REPORT_PROMPT,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content?.map(c=>c.text||'').join('');
+    const parsed=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    clearInterval(interval);
+    document.getElementById('progress-fill').style.width='100%';
+    document.getElementById('gen-progress-text').textContent='100%';
+    state.report=parsed;
+    setTimeout(()=>renderReport(parsed),600);
+  }catch(e){
+    clearInterval(interval);
+    alert('レポート生成中にエラーが発生しました。もう一度お試しください。');
+    showScreen('screen-chat');
+  }
+}
+
+const TOP5_COLORS=['fbbf24','34d399','7c9eff','c084fc','fb7185'];
+
+function renderReport(r){
+  document.getElementById('r-type').textContent=r.personalityType;
+  document.getElementById('r-headline').textContent=`「${r.personalityType}」のあなたへ`;
+  document.getElementById('r-tagline').textContent=r.summary?.slice(0,60)+'…';
+  document.getElementById('r-summary').textContent=r.summary;
+  document.getElementById('r-vision').textContent=r.vision;
+
+  ['strengths','weaknesses','opportunities','threats'].forEach(k=>{
+    const ul=document.getElementById('r-'+k);
+    ul.innerHTML='';
+    (r.swot[k]||[]).forEach(item=>{
+      const li=document.createElement('li'); li.textContent=item; ul.appendChild(li);
+    });
+  });
+
+  const rm=document.getElementById('r-roadmap');
+  rm.innerHTML='';
+  (r.roadmap||[]).forEach((item,i)=>{
+    rm.innerHTML+=`<div class="roadmap-item">
+      <div class="roadmap-dot-col">
+        <div class="roadmap-dot" style="background:#${item.color}"></div>
+        ${i<r.roadmap.length-1?`<div class="roadmap-line" style="background:#${item.color}"></div>`:''}
+      </div>
+      <div class="roadmap-body">
+        <div class="roadmap-period" style="color:#${item.color}">${item.period}</div>
+        <div class="roadmap-theme">${item.theme}</div>
+        <div class="roadmap-actions">${item.actions}</div>
+      </div>
+    </div>`;
+  });
+
+  const t5=document.getElementById('r-top5');
+  t5.innerHTML='';
+  (r.top5||[]).forEach((item,i)=>{
+    t5.innerHTML+=`<div class="top5-item">
+      <div class="top5-num" style="background:#${TOP5_COLORS[i]}">${item.rank}</div>
+      <div>
+        <div class="top5-action">${item.action}</div>
+        <div class="top5-detail">${item.detail}</div>
+        <div class="top5-by">⏰ ${item.by}</div>
+      </div>
+    </div>`;
+  });
+
+  const fm=document.getElementById('r-fortune-match');
+  fm.innerHTML='';
+  (r.fortuneMatch||[]).forEach(item=>{
+    fm.innerHTML+=`<div class="fortune-match-row ${item.type}">
+      <div class="fm-icon">${item.type==='match'?'✅':'💡'}</div>
+      <div class="fm-text">${item.text}</div>
+    </div>`;
+  });
+
+  document.getElementById('r-kona-msg').textContent=r.konaMessage;
+  showScreen('screen-report');
+  showTab('overview');
+}
+
+function showTab(id){
+  document.querySelectorAll('.report-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.report-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const tabs=document.querySelectorAll('.report-tab');
+  const tabMap={overview:0,swot:1,vision:2,roadmap:3,actions:4,'fortune-match':5,'kona-msg':6};
+  if(tabs[tabMap[id]]) tabs[tabMap[id]].classList.add('active');
+}
+
+function restart(){
+  state={birthdate:null,gender:null,lpn:null,lpnName:null,zodiac:null,zodiacName:null,fortuneDesc:null,messages:[],phase:1,turnCount:0,report:null};
+  selectedGender=null;
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('birthdate').value='';
+  document.getElementById('chat-messages').innerHTML='';
+  document.getElementById('btn-gen-report').style.display='none';
+  showScreen('screen-welcome');
+}
+</script>
+</body>
+</html>
